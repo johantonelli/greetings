@@ -56,14 +56,9 @@ fun applyThemeBackground(theme: Theme) {
 }
 
 fun setFavicon(theme: Theme) {
-    val svg = """
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-            <text y=".9em" font-size="90">${theme.emoji}</text>
-        </svg>
-    """.trimIndent()
+    val svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${theme.emoji}</text></svg>"""
 
-    val encoded = window.btoa(svg)
-    val dataUrl = "data:image/svg+xml;base64,$encoded"
+    val dataUrl = "data:image/svg+xml,${encodeURIComponent(svg)}"
 
     val existingLink = document.querySelector("link[rel*='icon']") as? HTMLLinkElement
     val link = existingLink ?: (document.createElement("link") as HTMLLinkElement)
