@@ -1,4 +1,5 @@
-import dom.*
+
+import dom.button
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.HTMLButtonElement
@@ -7,6 +8,8 @@ private var audioContext: dynamic = null
 private var isPlaying = false
 private var audioButton: HTMLButtonElement? = null
 private var currentTimeoutIds: MutableList<Int> = mutableListOf()
+private var previewTimeoutIds: MutableList<Int> = mutableListOf()
+private var isPreviewPlaying = false
 
 private val mutedIcon = """
 <svg viewBox="0 0 24 24" fill="currentColor">
@@ -30,14 +33,11 @@ private object Notes {
     val A4 = 440.00
     val B4 = 493.88
     val C5 = 523.25
-    val D5 = 587.33
-    val E5 = 659.25
-    val G5 = 783.99
 }
 
 data class Note(val freq: Double, val duration: Double)
 
-fun setupAudioToggle(theme: Theme) {
+fun setupAudioToggle(theme: Theme, autoplay: Boolean = false) {
     val body = document.body ?: return
 
     audioButton = body.button {
@@ -48,6 +48,13 @@ fun setupAudioToggle(theme: Theme) {
         onclick = {
             toggleAudio(theme)
         }
+    }
+
+    if (autoplay) {
+        // Small delay to ensure page is ready
+        window.setTimeout({
+            toggleAudio(theme)
+        }, 500)
     }
 }
 
@@ -163,3 +170,45 @@ private fun customMelody(): List<Note> = listOf(
     Note(Notes.G4, 0.4), Note(Notes.E4, 0.4), Note(Notes.D4, 0.4), Note(Notes.C4, 0.6),
     Note(Notes.D4, 0.4), Note(Notes.E4, 0.4), Note(Notes.G4, 0.8)
 )
+
+// Preview functions for generator
+fun togglePreview(theme: Theme, onStateChange: (Boolean) -> Unit) {
+    if (isPreviewPlaying) {
+        stopPreview()
+        onStateChange(false)
+    } else {
+        if (audioContext == null) {
+            audioContext = js("new (window.AudioContext || window.webkitAudioContext)()")
+        }
+        playPreview(theme)
+        onStateChange(true)
+    }
+}
+
+fun stopPreview() {
+    previewTimeoutIds.forEach { window.clearTimeout(it) }
+    previewTimeoutIds.clear()
+    isPreviewPlaying = false
+}
+
+private fun playPreview(theme: Theme) {
+    isPreviewPlaying = true
+    val melody = getMelody(theme)
+    var time = 0.0
+
+    melody.forEach { note ->
+        val id = window.setTimeout({
+            if (isPreviewPlaying) {
+                playNote(note.freq, note.duration * 0.9)
+            }
+        }, (time * 1000).toInt())
+        previewTimeoutIds.add(id)
+        time += note.duration
+    }
+
+    // Auto-stop after melody finishes
+    val stopId = window.setTimeout({
+        isPreviewPlaying = false
+    }, (time * 1000).toInt())
+    previewTimeoutIds.add(stopId)
+}

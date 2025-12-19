@@ -2,7 +2,6 @@ import kotlinx.browser.window
 import org.w3c.dom.CanvasRenderingContext2D
 import org.w3c.dom.HTMLCanvasElement
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -20,13 +19,27 @@ private data class Particle(
 
 private var particles: MutableList<Particle> = mutableListOf()
 private var animationId: Int? = null
+private var currentAnimationType: AnimationType? = null
+
+fun stopAnimation() {
+    animationId?.let { window.cancelAnimationFrame(it) }
+    animationId = null
+    particles.clear()
+}
 
 fun startAnimation(canvas: HTMLCanvasElement, type: AnimationType) {
+    // Don't restart if same animation type
+    if (currentAnimationType == type && animationId != null) return
+
+    // Stop previous animation
+    stopAnimation()
+    currentAnimationType = type
+
     val ctx = canvas.getContext("2d") as CanvasRenderingContext2D
 
     fun resizeCanvas() {
-        canvas.width = window.innerWidth
-        canvas.height = window.innerHeight
+        canvas.width = canvas.parentElement?.clientWidth ?: window.innerWidth
+        canvas.height = canvas.parentElement?.clientHeight ?: window.innerHeight
     }
 
     resizeCanvas()

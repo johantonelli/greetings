@@ -33,7 +33,7 @@ sealed class Theme(
             accent = "#c41e3a"
         ),
         defaultMessage = "Wishing you a Merry Christmas and a Happy New Year!",
-        signature = "With love and warm wishes,",
+        signature = "From,",
         animationType = AnimationType.SNOW,
         emoji = "\uD83C\uDF84"
     )
@@ -49,7 +49,7 @@ sealed class Theme(
             accent = "#ff6b6b"
         ),
         defaultMessage = "Wishing you the happiest of birthdays!",
-        signature = "Cheers to you,",
+        signature = "From,",
         animationType = AnimationType.CONFETTI,
         emoji = "\uD83C\uDF82"
     )

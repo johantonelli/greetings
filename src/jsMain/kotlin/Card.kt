@@ -1,4 +1,5 @@
 import dom.*
+import org.w3c.dom.HTMLAnchorElement
 import org.w3c.dom.HTMLElement
 
 fun renderCard(root: HTMLElement, params: CardParams) {
@@ -41,14 +42,33 @@ fun renderCard(root: HTMLElement, params: CardParams) {
         }
 
         if (theme == Theme.Christmas) {
-            renderChristmasDecoration(this, colors)
+            renderChristmasDecoration(this)
         } else if (theme == Theme.Birthday) {
-            renderBirthdayDecoration(this, colors)
+            renderBirthdayDecoration(this)
+        }
+
+        // Reply link
+        div {
+            style.marginTop = "2rem"
+            style.paddingTop = "1.5rem"
+            style.borderTop = "1px solid ${colors.textSecondary}22"
+
+            val replyUrl = buildUrl(mapOf("replyTo" to params.from))
+            val link = kotlinx.browser.document.createElement("a") as HTMLAnchorElement
+            link.href = replyUrl
+            link.textContent = "Send a reply to ${params.from} \u2192"
+            link.style.color = colors.accent
+            link.style.textDecoration = "none"
+            link.style.fontSize = "0.9rem"
+            link.style.fontWeight = "500"
+            link.onmouseover = { link.style.textDecoration = "underline"; null }
+            link.onmouseout = { link.style.textDecoration = "none"; null }
+            appendChild(link)
         }
     }
 }
 
-private fun renderChristmasDecoration(container: HTMLElement, colors: ThemeColors) {
+private fun renderChristmasDecoration(container: HTMLElement) {
     container.div {
         style.marginTop = "1.5rem"
         style.fontSize = "2rem"
@@ -56,7 +76,7 @@ private fun renderChristmasDecoration(container: HTMLElement, colors: ThemeColor
     }
 }
 
-private fun renderBirthdayDecoration(container: HTMLElement, colors: ThemeColors) {
+private fun renderBirthdayDecoration(container: HTMLElement) {
     container.div {
         style.marginTop = "1.5rem"
         style.fontSize = "2rem"

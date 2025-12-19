@@ -8,7 +8,9 @@ data class CardParams(
     val to: String,
     val from: String,
     val theme: Theme,
-    val message: String
+    val message: String,
+    val autoplay: Boolean = false,
+    val era: Era? = null
 )
 
 fun main() {
@@ -25,14 +27,15 @@ fun init() {
     val cardParams = parseCardParams(params)
 
     if (cardParams != null) {
+        cardParams.era?.let { applyEraStyles(it) }
         renderCard(root, cardParams)
         canvas?.let { startAnimation(it, cardParams.theme.animationType) }
         applyThemeBackground(cardParams.theme)
         setFavicon(cardParams.theme)
-        setupAudioToggle(cardParams.theme)
+        setupAudioToggle(cardParams.theme, cardParams.autoplay)
     } else {
+        canvas?.style?.display = "none"
         renderGenerator(root)
-        document.body?.style?.background = "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)"
     }
 }
 
@@ -48,7 +51,10 @@ fun parseCardParams(params: Map<String, String>): CardParams? {
         params["message"] ?: theme.defaultMessage
     }
 
-    return CardParams(to, from, theme, message)
+    val autoplay = params["sound"] == "on" || params["autoplay"] == "true"
+    val era = params["era"]?.let { Era.fromId(it) }
+
+    return CardParams(to, from, theme, message, autoplay, era)
 }
 
 fun applyThemeBackground(theme: Theme) {
