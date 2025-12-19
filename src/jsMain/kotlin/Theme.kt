@@ -19,7 +19,8 @@ sealed class Theme(
     val colors: ThemeColors,
     val defaultMessage: String,
     val signature: String,
-    val animationType: AnimationType
+    val animationType: AnimationType,
+    val emoji: String
 ) {
     data object Christmas : Theme(
         id = "christmas",
@@ -33,7 +34,8 @@ sealed class Theme(
         ),
         defaultMessage = "Wishing you a Merry Christmas and a Happy New Year!",
         signature = "With love and warm wishes,",
-        animationType = AnimationType.SNOW
+        animationType = AnimationType.SNOW,
+        emoji = "\uD83C\uDF84"
     )
 
     data object Birthday : Theme(
@@ -48,7 +50,8 @@ sealed class Theme(
         ),
         defaultMessage = "Wishing you the happiest of birthdays!",
         signature = "Cheers to you,",
-        animationType = AnimationType.CONFETTI
+        animationType = AnimationType.CONFETTI,
+        emoji = "\uD83C\uDF82"
     )
 
     data object ThankYou : Theme(
@@ -63,7 +66,8 @@ sealed class Theme(
         ),
         defaultMessage = "Thank you so much for everything!",
         signature = "With gratitude,",
-        animationType = AnimationType.HEARTS
+        animationType = AnimationType.HEARTS,
+        emoji = "\u2764\uFE0F"
     )
 
     data object Custom : Theme(
@@ -78,7 +82,8 @@ sealed class Theme(
         ),
         defaultMessage = "",
         signature = "Best wishes,",
-        animationType = AnimationType.SPARKLES
+        animationType = AnimationType.SPARKLES,
+        emoji = "\u2728"
     )
 
     companion object {

@@ -9,7 +9,6 @@ fun renderGenerator(root: HTMLElement) {
     var toInput: HTMLInputElement? = null
     var fromInput: HTMLInputElement? = null
     var themeSelect: HTMLSelectElement? = null
-    var messageGroup: HTMLElement? = null
     var messageInput: HTMLTextAreaElement? = null
     var linkOutput: HTMLElement? = null
     var linkUrl: HTMLElement? = null
@@ -60,24 +59,20 @@ fun renderGenerator(root: HTMLElement) {
 
                 onchange = {
                     val selectedTheme = Theme.fromId(value)
-                    if (selectedTheme == Theme.Custom) {
-                        messageGroup?.show()
-                    } else {
-                        messageGroup?.hide()
-                    }
+                    updateMessagePlaceholder(messageInput, selectedTheme)
                 }
             }
         }
 
-        messageGroup = div {
-            className = "form-group hidden"
+        div {
+            className = "form-group"
             label {
                 className = "form-label"
-                text = "Custom Message"
+                text = "Message (optional for preset themes)"
             }
             messageInput = textarea {
                 className = "form-textarea"
-                placeholder = "Enter your custom message..."
+                placeholder = Theme.Christmas.defaultMessage
             }
         }
 
@@ -93,13 +88,16 @@ fun renderGenerator(root: HTMLElement) {
                     val theme = themeSelect?.value ?: "christmas"
                     val message = messageInput?.value ?: ""
 
-                    if (to.isNotBlank() && from.isNotBlank()) {
+                    val isValid = to.isNotBlank() && from.isNotBlank() &&
+                        (theme != "custom" || message.isNotBlank())
+
+                    if (isValid) {
                         val params = mutableMapOf(
                             "to" to to,
                             "from" to from,
                             "theme" to theme
                         )
-                        if (theme == "custom" && message.isNotBlank()) {
+                        if (message.isNotBlank()) {
                             params["message"] = message
                         }
 
@@ -119,13 +117,16 @@ fun renderGenerator(root: HTMLElement) {
                     val themeId = themeSelect?.value ?: "christmas"
                     val message = messageInput?.value ?: ""
 
-                    if (to.isNotBlank() && from.isNotBlank()) {
+                    val isValid = to.isNotBlank() && from.isNotBlank() &&
+                        (themeId != "custom" || message.isNotBlank())
+
+                    if (isValid) {
                         val params = mutableMapOf(
                             "to" to to,
                             "from" to from,
                             "theme" to themeId
                         )
-                        if (themeId == "custom" && message.isNotBlank()) {
+                        if (message.isNotBlank()) {
                             params["message"] = message
                         }
 
@@ -162,5 +163,16 @@ fun renderGenerator(root: HTMLElement) {
                 }
             }
         }
+    }
+}
+
+private fun updateMessagePlaceholder(textarea: HTMLTextAreaElement?, theme: Theme?) {
+    textarea ?: return
+    theme ?: return
+
+    textarea.placeholder = if (theme == Theme.Custom) {
+        "Enter your message (required)"
+    } else {
+        theme.defaultMessage
     }
 }
